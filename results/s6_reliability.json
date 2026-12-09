@@ -1,0 +1,108 @@
+{
+  "mode": "mock",
+  "split": "val",
+  "runs": [
+    {
+      "run": 1,
+      "mode": "mock",
+      "fresh_workspace": true,
+      "python": "3.12.13",
+      "v0": {
+        "passed": 20,
+        "total": 40,
+        "pass_rate": 0.5,
+        "tokens_per_task": 466.55
+      },
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "v1": {
+        "passed": 26,
+        "total": 40,
+        "pass_rate": 0.65,
+        "tokens_per_task": 510.38
+      }
+    },
+    {
+      "run": 2,
+      "mode": "mock",
+      "fresh_workspace": true,
+      "python": "3.12.13",
+      "v0": {
+        "passed": 20,
+        "total": 40,
+        "pass_rate": 0.5,
+        "tokens_per_task": 466.55
+      },
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "v1": {
+        "passed": 26,
+        "total": 40,
+        "pass_rate": 0.65,
+        "tokens_per_task": 510.38
+      }
+    },
+    {
+      "run": 3,
+      "mode": "mock",
+      "fresh_workspace": true,
+      "python": "3.12.13",
+      "v0": {
+        "passed": 20,
+        "total": 40,
+        "pass_rate": 0.5,
+        "tokens_per_task": 466.55
+      },
+      "model": "qwen/qwen3-coder-30b-a3b-instruct",
+      "v1": {
+        "passed": 26,
+        "total": 40,
+        "pass_rate": 0.65,
+        "tokens_per_task": 510.38
+      }
+    }
+  ],
+  "v0": {
+    "pass_at_k": 0.5,
+    "pass_all_k": 0.5,
+    "pass_at_3": 0.5,
+    "pass_pow_3": 0.5,
+    "unstable_tasks": []
+  },
+  "v1": {
+    "pass_at_k": 0.65,
+    "pass_all_k": 0.65,
+    "pass_at_3": 0.65,
+    "pass_pow_3": 0.65,
+    "unstable_tasks": []
+  },
+  "drift": {
+    "threshold": 0.85,
+    "series": [
+      {
+        "week": 1,
+        "rate": 0.94,
+        "alert": false
+      },
+      {
+        "week": 2,
+        "rate": 0.91,
+        "alert": false
+      },
+      {
+        "week": 3,
+        "rate": 0.84,
+        "alert": true
+      },
+      {
+        "week": 4,
+        "rate": 0.79,
+        "alert": true
+      }
+    ],
+    "alert_weeks": [
+      3,
+      4
+    ],
+    "command": "python tools/drift_series.py"
+  },
+  "note": "Mock tất định: cùng đầu vào luôn ra cùng kết quả, nên pass@3 = pass^3 và không có tác vụ dao động. Muốn thấy chênh lệch phải chạy LLM_MODE=live, mỗi lượt một workspace mới."
+}
