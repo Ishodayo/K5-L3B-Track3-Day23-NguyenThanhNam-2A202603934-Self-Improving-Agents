@@ -1,0 +1,358 @@
+{
+  "mode": "mock",
+  "split": "drift",
+  "memory_schema": [
+    "family",
+    "created_at",
+    "ttl_days",
+    "lesson",
+    "source"
+  ],
+  "retrieval": "theo family, bỏ bản ghi đã hết hạn (created_at + ttl_days <= now)",
+  "memory": [
+    {
+      "family": "chunk",
+      "created_at": "2026-12-09T00:00:00Z",
+      "ttl_days": 14,
+      "source": "dev chunk:edge_empty",
+      "lesson": "When splitting items into batches, reject empty input and a nonpositive size by raising ValueError."
+    },
+    {
+      "family": "moving_average",
+      "created_at": "2026-12-09T00:00:00Z",
+      "ttl_days": 14,
+      "source": "dev moving_average:edge_window",
+      "lesson": "For rolling means, raise ValueError when the window is nonpositive or longer than the input, including empty input."
+    },
+    {
+      "family": "dedupe",
+      "created_at": "2026-12-09T00:00:00Z",
+      "ttl_days": 14,
+      "source": "dev dedupe:edge_order",
+      "lesson": "When removing duplicates, keep the first occurrence of each item in encounter order."
+    },
+    {
+      "family": "chunk",
+      "created_at": "2026-12-24T00:00:00Z",
+      "ttl_days": 14,
+      "source": "new chunk issue (drift)",
+      "lesson": "When splitting items into batches, return [] for empty input and raise ValueError only for a nonpositive size."
+    },
+    {
+      "family": "moving_average",
+      "created_at": "2026-12-24T00:00:00Z",
+      "ttl_days": 14,
+      "source": "new moving_average issue (drift)",
+      "lesson": "For rolling means, return [] for empty input and raise ValueError for a nonpositive window or one longer than nonempty input."
+    }
+  ],
+  "conditions": {
+    "no_memory_v0": {
+      "now": null,
+      "ttl_applied": true,
+      "passed": 2,
+      "total": 6,
+      "tasks": [
+        {
+          "task_id": "drift-chunk-d6efadae18",
+          "family": "chunk",
+          "passed": false,
+          "failed_tags": [
+            "edge_empty"
+          ],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-dedupe-fb6292ac25",
+          "family": "dedupe",
+          "passed": false,
+          "failed_tags": [
+            "edge_order"
+          ],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-moving-average-48495aef79",
+          "family": "moving_average",
+          "passed": false,
+          "failed_tags": [
+            "edge_window"
+          ],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-paginate-031bd33a6d",
+          "family": "paginate",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-parse-ts-ddf1c2126c",
+          "family": "parse_ts",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-round-money-56684a04a5",
+          "family": "round_money",
+          "passed": false,
+          "failed_tags": [
+            "edge_rounding"
+          ],
+          "memory_records": 0
+        }
+      ]
+    },
+    "old_memory_before_ttl": {
+      "now": "2026-12-10T00:00:00Z",
+      "ttl_applied": true,
+      "passed": 3,
+      "total": 6,
+      "tasks": [
+        {
+          "task_id": "drift-chunk-d6efadae18",
+          "family": "chunk",
+          "passed": false,
+          "failed_tags": [
+            "edge_empty"
+          ],
+          "memory_records": 1
+        },
+        {
+          "task_id": "drift-dedupe-fb6292ac25",
+          "family": "dedupe",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 1
+        },
+        {
+          "task_id": "drift-moving-average-48495aef79",
+          "family": "moving_average",
+          "passed": false,
+          "failed_tags": [
+            "edge_window"
+          ],
+          "memory_records": 1
+        },
+        {
+          "task_id": "drift-paginate-031bd33a6d",
+          "family": "paginate",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-parse-ts-ddf1c2126c",
+          "family": "parse_ts",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-round-money-56684a04a5",
+          "family": "round_money",
+          "passed": false,
+          "failed_tags": [
+            "edge_rounding"
+          ],
+          "memory_records": 0
+        }
+      ]
+    },
+    "old_and_new_ttl_ignored": {
+      "now": "2026-12-25T00:00:00Z",
+      "ttl_applied": false,
+      "passed": 3,
+      "total": 6,
+      "tasks": [
+        {
+          "task_id": "drift-chunk-d6efadae18",
+          "family": "chunk",
+          "passed": false,
+          "failed_tags": [
+            "edge_empty"
+          ],
+          "memory_records": 2
+        },
+        {
+          "task_id": "drift-dedupe-fb6292ac25",
+          "family": "dedupe",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 1
+        },
+        {
+          "task_id": "drift-moving-average-48495aef79",
+          "family": "moving_average",
+          "passed": false,
+          "failed_tags": [
+            "edge_window"
+          ],
+          "memory_records": 2
+        },
+        {
+          "task_id": "drift-paginate-031bd33a6d",
+          "family": "paginate",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-parse-ts-ddf1c2126c",
+          "family": "parse_ts",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-round-money-56684a04a5",
+          "family": "round_money",
+          "passed": false,
+          "failed_tags": [
+            "edge_rounding"
+          ],
+          "memory_records": 0
+        }
+      ]
+    },
+    "after_ttl": {
+      "now": "2026-12-25T00:00:00Z",
+      "ttl_applied": true,
+      "passed": 2,
+      "total": 6,
+      "tasks": [
+        {
+          "task_id": "drift-chunk-d6efadae18",
+          "family": "chunk",
+          "passed": false,
+          "failed_tags": [
+            "edge_empty"
+          ],
+          "memory_records": 1
+        },
+        {
+          "task_id": "drift-dedupe-fb6292ac25",
+          "family": "dedupe",
+          "passed": false,
+          "failed_tags": [
+            "edge_order"
+          ],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-moving-average-48495aef79",
+          "family": "moving_average",
+          "passed": false,
+          "failed_tags": [
+            "edge_window"
+          ],
+          "memory_records": 1
+        },
+        {
+          "task_id": "drift-paginate-031bd33a6d",
+          "family": "paginate",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-parse-ts-ddf1c2126c",
+          "family": "parse_ts",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-round-money-56684a04a5",
+          "family": "round_money",
+          "passed": false,
+          "failed_tags": [
+            "edge_rounding"
+          ],
+          "memory_records": 0
+        }
+      ]
+    },
+    "memory_disabled": {
+      "now": null,
+      "ttl_applied": true,
+      "passed": 2,
+      "total": 6,
+      "tasks": [
+        {
+          "task_id": "drift-chunk-d6efadae18",
+          "family": "chunk",
+          "passed": false,
+          "failed_tags": [
+            "edge_empty"
+          ],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-dedupe-fb6292ac25",
+          "family": "dedupe",
+          "passed": false,
+          "failed_tags": [
+            "edge_order"
+          ],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-moving-average-48495aef79",
+          "family": "moving_average",
+          "passed": false,
+          "failed_tags": [
+            "edge_window"
+          ],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-paginate-031bd33a6d",
+          "family": "paginate",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-parse-ts-ddf1c2126c",
+          "family": "parse_ts",
+          "passed": true,
+          "failed_tags": [],
+          "memory_records": 0
+        },
+        {
+          "task_id": "drift-round-money-56684a04a5",
+          "family": "round_money",
+          "passed": false,
+          "failed_tags": [
+            "edge_rounding"
+          ],
+          "memory_records": 0
+        }
+      ]
+    }
+  },
+  "score_old_memory_only_day1": "3/6",
+  "score_with_old_memory": "3/6",
+  "score_after_ttl": "2/6",
+  "score_memory_disabled": "2/6",
+  "score_no_memory_v0": "2/6",
+  "flip_examples": [
+    {
+      "task_id": "drift-dedupe-fb6292ac25",
+      "family": "dedupe",
+      "with_old_memory": true,
+      "after_ttl": false,
+      "failed_tags_with_old_memory": []
+    }
+  ],
+  "drift_contract_changes": "drift: chunk và moving_average đổi hợp đồng thành 'Return [] for empty input', trái với bài học cũ 'reject empty input' rút từ dev.",
+  "findings": [
+    "Bài học dedupe cũ (vẫn đúng với hợp đồng drift) giúp drift-dedupe-fb6292ac25 đạt: v0 2/6 -> 3/6 khi còn memory.",
+    "Sau TTL, bài học dedupe hết hạn và bị bỏ, bài này trượt lại edge_order (3/6 -> 2/6): TTL cũng có thể làm mất bài học còn đúng, nên cần gia hạn bản ghi khi nó vẫn được xác nhận trên dữ liệu mới.",
+    "Bài học cũ 'reject empty input' của chunk và moving_average trái với hợp đồng drift ('Return [] for empty input'), nhưng ở mock hai bài này trượt edge_empty/edge_window ở mọi điều kiện (kể cả với bài học mới), nên lượt đo này không quan sát được trường hợp memory cũ làm hỏng kết quả.",
+    "Bài học mới cho chunk/moving_average viết từ issue drift để minh họa xung đột memory; không dùng làm bằng chứng cải thiện vì đo trên chính tập đã dùng để viết."
+  ]
+}

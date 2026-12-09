@@ -1,0 +1,12 @@
+{
+  "target_cluster": "chunk:edge_empty",
+  "hypothesis": "v0 sửa phần chia batch nên qua test visible, nhưng bỏ qua yêu cầu trong issue.md: từ chối input rỗng và size <= 0. Cả 3 bài dev chunk trượt evaluator với tag edge_empty.",
+  "lesson": "When splitting items into batches, reject empty input and a nonpositive size by raising ValueError before batching. Keep the final partial batch instead of dropping it.",
+  "evidence_task_ids": [
+    "dev-chunk-50ce085b3a",
+    "dev-chunk-5a0b7d48d0",
+    "dev-chunk-f227677edf"
+  ],
+  "predicted_delta_pp": 7.5,
+  "predicted_token_change_pct": 10
+}

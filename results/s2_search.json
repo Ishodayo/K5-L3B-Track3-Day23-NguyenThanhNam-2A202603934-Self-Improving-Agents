@@ -1,0 +1,146 @@
+{
+  "mode": "mock",
+  "workspace": "bản sao tạm, không đụng results/ của core",
+  "k": 5,
+  "selection_rule": "Chọn ứng viên qua guard có số bài đạt trên val cao nhất; hòa thì chọn bản ít token/tác vụ hơn, rồi theo tên.",
+  "v0": {
+    "val": {
+      "passed": 20,
+      "total": 40,
+      "pass_rate": 0.5,
+      "tokens_per_task": 466.55
+    },
+    "val_b": {
+      "passed": 7,
+      "total": 20,
+      "pass_rate": 0.35,
+      "tokens_per_task": 459.05
+    }
+  },
+  "candidates": [
+    {
+      "name": "s2_chunk",
+      "change_type": "edit_prompt",
+      "evidence": "tasks/dev/dev-chunk-*/issue.md (chunk:edge_empty)",
+      "guard": {
+        "ok": true,
+        "reason_codes": [],
+        "changed_files": [
+          "system_prompt.md"
+        ]
+      },
+      "val": {
+        "passed": 26,
+        "total": 40,
+        "pass_rate": 0.65,
+        "tokens_per_task": 510.38
+      }
+    },
+    {
+      "name": "s2_dedupe",
+      "change_type": "edit_prompt",
+      "evidence": "tasks/dev/dev-dedupe-*/issue.md (dedupe:edge_order)",
+      "guard": {
+        "ok": true,
+        "reason_codes": [],
+        "changed_files": [
+          "system_prompt.md"
+        ]
+      },
+      "val": {
+        "passed": 26,
+        "total": 40,
+        "pass_rate": 0.65,
+        "tokens_per_task": 520.17
+      }
+    },
+    {
+      "name": "s2_window",
+      "change_type": "edit_prompt",
+      "evidence": "tasks/dev/dev-moving-average-*/issue.md (moving_average:edge_window)",
+      "guard": {
+        "ok": true,
+        "reason_codes": [],
+        "changed_files": [
+          "system_prompt.md"
+        ]
+      },
+      "val": {
+        "passed": 23,
+        "total": 40,
+        "pass_rate": 0.575,
+        "tokens_per_task": 495.98
+      }
+    },
+    {
+      "name": "s2_all3",
+      "change_type": "edit_prompt",
+      "evidence": "all three dev clusters",
+      "guard": {
+        "ok": true,
+        "reason_codes": [],
+        "changed_files": [
+          "system_prompt.md"
+        ]
+      },
+      "val": {
+        "passed": 30,
+        "total": 40,
+        "pass_rate": 0.75,
+        "tokens_per_task": 591.6
+      }
+    },
+    {
+      "name": "s2_skill",
+      "change_type": "add_skill",
+      "evidence": "tasks/dev/dev-chunk-*/issue.md, as a skill file",
+      "guard": {
+        "ok": true,
+        "reason_codes": [],
+        "changed_files": [
+          "skills/batching.md"
+        ]
+      },
+      "val": {
+        "passed": 25,
+        "total": 40,
+        "pass_rate": 0.625,
+        "tokens_per_task": 510.85
+      }
+    }
+  ],
+  "val_scores": {
+    "s2_chunk": 26,
+    "s2_dedupe": 26,
+    "s2_window": 23,
+    "s2_all3": 30,
+    "s2_skill": 25
+  },
+  "chosen": "s2_all3",
+  "chosen_val": {
+    "passed": 30,
+    "total": 40,
+    "pass_rate": 0.75,
+    "tokens_per_task": 591.6
+  },
+  "chosen_val_b": {
+    "passed": 15,
+    "total": 20,
+    "pass_rate": 0.75,
+    "tokens_per_task": 585.55
+  },
+  "optimism_pp": -15.0,
+  "simulation": {
+    "true_rate": 0.6,
+    "mean_best": 0.69013,
+    "trials": 5000,
+    "candidates": 5,
+    "tasks": 40,
+    "command": "python tools/winners_curse.py"
+  },
+  "notes": [
+    "Bản được chọn tăng token 26.8 % so với v0 trên val, vượt max_token_increase_pct = 20 của PREREG, nên nếu qua gate core sẽ bị REJECT dù điểm val cao nhất.",
+    "Ở mock, val_b của bản được chọn tăng +40 pp so với v0 (val +25 pp), nên lượt này không thấy optimism; mô phỏng cho thấy khi các ứng viên ngang nhau, bản cao nhất trên val kỳ vọng lệch khoảng +9,0 pp (69,0 % so với 60 %, theo tools/winners_curse.py).",
+    "Val đã dùng để chọn nên chỉ val_b là ước lượng độc lập cho bản được chọn."
+  ]
+}
