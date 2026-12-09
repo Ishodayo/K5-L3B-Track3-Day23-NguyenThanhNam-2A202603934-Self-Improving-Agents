@@ -1,0 +1,7 @@
+{
+  "cache_key": "bb4025755910f008bd614d2b1262dfd3f0e7d63910daeec62d0f26d46a9e2fe7",
+  "mode": "mock",
+  "model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "provider": "mock",
+  "response": "{\"change_type\":\"edit_prompt\",\"content\":\"Repair the reported Python function. Preserve the function name and signature.\\nReturn exactly one fenced python block containing the complete replacement function.\\nPrefer a small repair which preserves the issue's contract and existing behavior.\\nRead the issue, source, and visible example carefully before writing the function.\\nReview boundary conditions, value types, and the result order when relevant.\\nPagination must return empty past the end. Convert timestamps with timezone to UTC.\\nUse Decimal and ROUND_HALF_UP for money. Normalize names with NFC and casefold.\\nKeep explicit None distinct from a missing key when combining settings.\\nCheck that the repair addresses the cause in the report and preserves its other stated expectations.\\nWhen splitting items into batches, reject empty input and a nonpositive size by raising ValueError before batching. Keep the final partial batch instead of dropping it.\\n\",\"hypothesis\":\"v0 sửa phần chia batch nên qua test visible, nhưng bỏ qua yêu cầu trong issue.md: từ chối input rỗng và size <= 0. Cả 3 bài dev chunk trượt evaluator với tag edge_empty.\",\"predicted_delta_pp\":7.5,\"predicted_token_change_pct\":10,\"target_cluster\":\"chunk:edge_empty\",\"target_file\":\"system_prompt.md\"}"
+}
