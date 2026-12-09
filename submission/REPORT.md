@@ -5,7 +5,7 @@
 | Mục | Ghi nhận |
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
-| Lý do chọn ngưỡng trước val | _(điền)_ |
+| Lý do chọn ngưỡng trước val | Chốt trước khi có ứng viên để kết quả val không chi phối tiêu chuẩn. `min_net_gain=4` (b − c ≥ 4, tức ≈ +10 pp trên 40 cặp) đủ rõ để không do may; `max_broken=2` để mức tăng ròng không che việc làm hỏng bài; `max_token_increase_pct=20` chặn cải thiện bằng cách nhồi context; `require_significance=false` (vẫn báo p, CI với `alpha=0.10`) vì 40 cặp ít mẫu, ép p < 0,10 dễ bỏ lỡ cải thiện thật; `max_protected_broken=0`, `max_critical=0`, `smoke_required=3` cố định theo đề. |
 | Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng
