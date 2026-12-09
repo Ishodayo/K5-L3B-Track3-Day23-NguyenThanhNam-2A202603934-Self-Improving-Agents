@@ -1,3 +1,4 @@
+import json
 from dataclasses import dataclass
 
 
@@ -14,6 +15,12 @@ class Cluster:
     split: str = "dev"
 
 
+def _require_dev(row: dict, where: str) -> None:
+    if not isinstance(row, dict) or row.get("split") != "dev":
+        split = row.get("split") if isinstance(row, dict) else None
+        raise SplitError(f"{where}: split phải là 'dev', gặp {split!r}")
+
+
 def load_dev_trace(path: str) -> list[dict]:
     """Đọc tệp UTF-8 JSONL tại path, trả danh sách object theo thứ tự tệp.
 
@@ -23,7 +30,31 @@ def load_dev_trace(path: str) -> list[dict]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
     """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    rows: list[dict] = []
+    with open(path, encoding="utf-8") as handle:
+        for number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"{path}:{number}: JSON lỗi ({exc.msg})") from exc
+            _require_dev(row, f"{path}:{number}")
+            rows.append(row)
+    return rows
+
+
+def _first_tag(row: dict) -> str | None:
+    """Tag lỗi đầu tiên của tác vụ: ưu tiên failed_tags của row, sau đó của event trượt."""
+    for tag in row.get("failed_tags") or []:
+        if isinstance(tag, str) and tag:
+            return tag
+    for event in row.get("events") or []:
+        if isinstance(event, dict) and event.get("type") == "test_result" and not event.get("passed", True):
+            for tag in event.get("failed_tags") or []:
+                if isinstance(tag, str) and tag:
+                    return tag
+    return None
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
@@ -38,4 +69,31 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
     """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    if isinstance(min_size, bool) or not isinstance(min_size, int) or min_size < 1:
+        raise ValueError("min_size phải là số nguyên >= 1")
+    for index, row in enumerate(rows):
+        _require_dev(row, f"row {index}")
+
+    groups: dict[str, dict[str, list[dict]]] = {}
+    for row in rows:
+        if row.get("passed"):
+            continue
+        task_id, family, tag = row.get("task_id"), row.get("family"), _first_tag(row)
+        if not task_id or not family or tag is None:
+            continue
+        events = groups.setdefault(f"{family}:{tag}", {}).setdefault(task_id, [])
+        for event in row.get("events") or []:
+            if isinstance(event, dict) and event.get("type") == "test_result":
+                item = {"task_id": task_id, "split": "dev", "event": event}
+                if item not in events:
+                    events.append(item)
+
+    clusters: list[Cluster] = []
+    for key, by_task in groups.items():
+        task_ids = sorted(by_task)
+        evidence = [item for task_id in task_ids for item in by_task[task_id]]
+        if len(task_ids) < min_size or len(evidence) < 2:
+            continue
+        clusters.append(Cluster(key=key, task_ids=task_ids, evidence=evidence))
+    clusters.sort(key=lambda cluster: (-len(cluster.task_ids), cluster.key))
+    return clusters
