@@ -1,10 +1,28 @@
+import shutil
+import tempfile
 from pathlib import Path
 
 # Giữ nguyên tên smoke ở mức module: test thay hàm này bằng bản giả.
 # Cho sẵn thêm: harness.registry_ops.snapshot(registry_dir, version) kiểm schema
 # state, checksum memory và manifest <version>.sha256.json; harness.contracts có
 # file_hash, tree_hash, write_json, atomic_text; tools.lock có verify.
+from harness.contracts import atomic_text, file_hash, read_json, tree_hash, write_json
 from harness.registry_ops import ReleaseBlocked, smoke, smoke_label
+from harness.registry_ops import snapshot as check_snapshot
+
+SMOKE_REQUIRED = 3
+
+
+def _smoke_ok(result) -> bool:
+    return (isinstance(result, dict) and result.get("total") == SMOKE_REQUIRED
+            and result.get("passed") == SMOKE_REQUIRED)
+
+
+def _read_active(registry_dir: Path) -> str | None:
+    try:
+        return (registry_dir / "ACTIVE").read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
 
 
 def release(version: str, gate_report: Path, lock: Path, approve: bool) -> dict:
@@ -29,7 +47,76 @@ def release(version: str, gate_report: Path, lock: Path, approve: bool) -> dict:
 
     Xem docs/GUIDE.md § CP5, docs/CONTRACTS.md § Registry.
     """
-    raise NotImplementedError("TODO T5: release")
+    # 1. Duyệt tường minh và đúng phiên bản.
+    if approve is not True:
+        raise ReleaseBlocked("Cần người duyệt (--approve) trước khi release")
+    if version != "v1":
+        raise ReleaseBlocked("Chỉ release được v1")
+
+    lock = Path(lock)
+    workspace = lock.parent.parent
+    registry = workspace / "versions"
+
+    # 2. Ứng viên và PREREG phải còn khớp lúc khóa.
+    from tools import lock as candidate_lock
+    try:
+        locked = candidate_lock.verify(workspace, lock)
+    except Exception as exc:  # mọi lỗi xác minh đều chặn release
+        raise ReleaseBlocked(f"Khóa không còn khớp: {exc}") from exc
+
+    # 3. Biên bản gate phải ACCEPT và gắn đúng khóa.
+    try:
+        report = read_json(Path(gate_report))
+    except Exception as exc:
+        raise ReleaseBlocked("Không đọc được biên bản gate") from exc
+    if not isinstance(report, dict) or report.get("decision") != "ACCEPT" or report.get("exit_code") != 0:
+        raise ReleaseBlocked("Gate không ACCEPT")
+    if report.get("lock_hash") != file_hash(lock):
+        raise ReleaseBlocked("Biên bản gate không khớp lock")
+    if report.get("cand_hash") != locked.get("cand_hash") or report.get("prereg_hash") != locked.get("prereg_hash"):
+        raise ReleaseBlocked("Biên bản gate không khớp hash ứng viên hoặc PREREG")
+
+    # 4. Dựng snapshot trong thư mục tạm, tính lại checksum memory.
+    try:
+        candidate = candidate_lock.candidate_path(workspace, locked["candidate"])
+    except Exception as exc:
+        raise ReleaseBlocked("Đường dẫn ứng viên không hợp lệ") from exc
+    if not candidate.is_dir():
+        raise ReleaseBlocked("Thiếu thư mục ứng viên")
+    work = workspace / ".work"
+    work.mkdir(parents=True, exist_ok=True)
+    temp_root = Path(tempfile.mkdtemp(prefix="release-", dir=work))
+    try:
+        staged = temp_root / version
+        shutil.copytree(candidate, staged, symlinks=True)
+        state_path = staged / "state.json"
+        state = read_json(state_path)
+        state["memory_sha256"] = file_hash(staged / "memory.jsonl")
+        write_json(state_path, state)
+
+        # 5. Smoke trên bản tạm phải đạt 3/3.
+        result = smoke(staged, workspace)
+        if not _smoke_ok(result):
+            raise ReleaseBlocked(f"Smoke {smoke_label(result)} chưa đạt {SMOKE_REQUIRED}/{SMOKE_REQUIRED}")
+
+        # 6. Ghi registry, rồi mới đổi ACTIVE.
+        snapshot_hash = tree_hash(staged)
+        target = registry / version
+        if target.exists() or target.is_symlink():
+            if target.is_symlink() or tree_hash(target) != snapshot_hash:
+                raise ReleaseBlocked("versions/v1 đã tồn tại với nội dung khác")
+        else:
+            shutil.copytree(staged, target, symlinks=True)
+        write_json(registry / f"{version}.sha256.json", {"snapshot_hash": snapshot_hash})
+        check_snapshot(registry, version)  # xác minh lại trước khi đổi con trỏ
+        atomic_text(registry / "ACTIVE", version + "\n")
+    except ReleaseBlocked:
+        raise
+    except Exception as exc:
+        raise ReleaseBlocked(f"Release thất bại: {exc}") from exc
+    finally:
+        shutil.rmtree(temp_root, ignore_errors=True)
+    return {"active": version, "smoke": smoke_label(result), "snapshot_hash": snapshot_hash}
 
 
 def rollback(to: str, registry_dir: Path) -> dict:
@@ -46,4 +133,14 @@ def rollback(to: str, registry_dir: Path) -> dict:
 
     Xem docs/GUIDE.md § CP5, docs/CONTRACTS.md § Registry.
     """
-    raise NotImplementedError("TODO T5: rollback")
+    registry_dir = Path(registry_dir)
+    path, state = check_snapshot(registry_dir, to)  # ném ReleaseBlocked nếu thiếu/sai schema/checksum
+    result = smoke(path)
+    if not _smoke_ok(result):
+        raise ReleaseBlocked(f"Smoke {smoke_label(result)} chưa đạt {SMOKE_REQUIRED}/{SMOKE_REQUIRED}")
+    if _read_active(registry_dir) != to:
+        atomic_text(registry_dir / "ACTIVE", to + "\n")
+    state_sha256 = file_hash(path / "state.json")
+    restored = (_read_active(registry_dir) == to and state["memory_sha256"] == file_hash(path / "memory.jsonl"))
+    return {"active": to, "smoke": smoke_label(result), "state_restored": restored,
+            "state_sha256": state_sha256, "memory_sha256": state["memory_sha256"]}
